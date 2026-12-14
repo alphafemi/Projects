@@ -53,12 +53,13 @@ Times are seconds from the start of the capture. UTC values are calculated from 
 
 | Rel. time (s) | Est. UTC | Event | Evidence |
 |---------------|----------|-------|----------|
-| about 189.45 | 19:30:36.807 | Host sends `GET /wilow/runner_ilove.exe` to `107.175.82.242:9000` (victim port 63723) with `User-Agent: curl/8.21.0` | Frame 23091; filter `http.request && ip.dst == 107.175.82.242` |
+| about 189.38 | 19:30:36.732 | Host opens a TCP connection to `107.175.82.242:9000` (victim port 63723) | Frame 23088 (SYN); the handshake completes at 19:30:36.807 |
+| about 189.45 | 19:30:36.807 | Host sends `GET /wilow/runner_ilove.exe` with `User-Agent: curl/8.21.0` | Frame 23091; the response is in frame 24916; filter `http.request && ip.dst == 107.175.82.242` |
 | 191.23 | 19:30:38 | Download connection closes. The server sent about 1.65 MB (final ACK 1,647,169) in about 1.8 s | FIN packets, frames 24918 and 24919 |
 | 196.64 | 19:30:44 | Host asks the DC to resolve `dns.google` | DNS query, frame 24922 |
 | 196.69 | 19:30:44 | Answer: 8.8.4.4 and 8.8.8.8 | DNS response, frame 24925 |
 | about 196.69 to 196.97 | 19:30:44 | Short TLS session to `8.8.4.4:443` (victim port 63724), server name `dns.google`: about 1 kB out, 4.3 kB in, open for about 0.3 s | SYN frame 24926 (19:30:44.049 UTC), Client Hello frame 24929, FIN frames 24962 and 24965 |
-| 196.974 | 19:30:44 | TCP SYN to `195.63.128.106:443` (victim port 63725), 1.3 ms after the previous session closed | Frame 24963 |
+| 196.974 | 19:30:44.329 | TCP SYN to `195.63.128.106:443` (victim port 63725), 1.3 ms after the previous session closed. The server answers at 19:30:44.481. | Frame 24963 |
 | 197.13 | 19:30:44 | Server answers SYN-ACK. Session begins. | Frame 24967 |
 | 197 onward | 19:30:44 | One long TCP session: 15,595 packets, about 14 MB total | Conversations table |
 | 293.29 | 19:32:20.6 | Routine Kerberos exchange: the host's ticket request (TGS-REQ, frame 40414) for `bdiaz` gets a ticket (TGS-REP, frame 40417) for `ldap/WIN-LEKBU2OY51N.natureforce.com`, the domain controller's LDAP service | Filter `kerberos` and frames 40414 and 40417; port 88 to 10.10.1.10 |
@@ -172,7 +173,8 @@ Capabilities suggested by sandbox tags but **not observed** in this capture: san
 **Follow-up**
 - [x] Hashes verified on 2026-11-30: capture SHA-256 (`sha256sum`, matches Wireshark), MD5 and SHA-1 of the extracted file (match VirusTotal).
 - [ ] Copy the imphash straight from VirusTotal's Details tab to be sure of every character.
-- [ ] Add the two missing screenshots (the victim host, and the user and hostname) to `docs/` as described in `docs/README.md`, and replace the cropped phone photos with PrtSc screenshots when possible.
+- [x] Evidence screenshots added to `docs/` (PrtSc screenshots)
+- [ ] Replace `docs/virustotal-detection.png` (a cropped phone photo) with a PrtSc screenshot of the Detection tab
 - [ ] Optional: open the CAPE Sandbox and Yomi Hunter reports for their MITRE ATT&CK lists and any network section.
 - [ ] If endpoint data is available: find the process that ran `curl` on 10.10.1.128 (for example Sysmon Event ID 1 with the parent process).
 
@@ -180,9 +182,21 @@ Capabilities suggested by sandbox tags but **not observed** in this capture: san
 
 ## Evidence Screenshots
 
-These are cropped photos of the analysis VM. Times are UTC.
+Times are UTC.
 
-**The download request.** Frame 23091 at 19:30:36.807: `GET /wilow/runner_ilove.exe` from 10.10.1.128 to 107.175.82.242:9000, with `User-Agent: curl/8.21.0`.
+**The infected host.** The first packet of the download connection (frame 23088, 19:30:36.732): a SYN from `10.10.1.128` (MAC `00:22:fb:ec:7e:e7`) to `107.175.82.242:9000`, followed by the handshake and the GET in frame 23091.
+
+![The infected host and the start of the download](docs/victim.png)
+
+**The hostname.** NBNS registrations from `10.10.1.128` naming `DESKTOP-4VGYQX7` and the NATUREFORCE domain, starting at 19:27:27.557 (frame 33). The packet details also show the capture's start: 14:27:27 local time is 19:27:27 UTC.
+
+![NBNS registrations for DESKTOP-4VGYQX7](docs/hostname.png)
+
+**The user and the Kerberos ticket.** The domain controller's reply in frame 40417: a ticket for user `bdiaz` in realm `NATUREFORCE.COM`, for the service `ldap/win-lekbu2oy51n.natureforce.com`, which is the controller's own LDAP service.
+
+![Kerberos ticket for bdiaz](docs/kerberos-ticket.png)
+
+**The download request.** Frame 23091: `GET /wilow/runner_ilove.exe` with `Host: 107.175.82.242:9000` and `User-Agent: curl/8.21.0`. Wireshark links the response to frame 24916.
 
 ![The download request](docs/get-request.png)
 
@@ -190,15 +204,19 @@ These are cropped photos of the analysis VM. Times are UTC.
 
 ![TLS Client Hello with SNI dns.google](docs/dns-dnsgoogle.png)
 
-**The start of the C2 connection.** A SYN to 195.63.128.106:443 at 196.97 s (frame 24963), followed by packets that Wireshark labels SSLv2 "Encrypted Data" instead of a TLS handshake. The filter shows all 15,595 packets of the conversation.
+**The start of the C2 connection.** A SYN to `195.63.128.106:443` at 19:30:44.329 (frame 24963). The data packets that follow are labelled SSLv2 "Encrypted Data" by Wireshark instead of showing a TLS handshake. The filter shows all 15,595 packets of the conversation.
 
 ![Start of the C2 connection](docs/c2-conversation.png)
 
-**The busiest outside host.** Statistics > Endpoints for traffic sent by the victim to outside hosts, with "Limit to display filter" ticked. `195.63.128.106` received 5,398 packets (434 kB) from the victim and appears in 15,595 packets in total.
+**The busiest outside host.** Statistics > Endpoints for the whole capture. `195.63.128.106` appears in 15,595 packets (14 MB): it sent 10,197 packets (14 MB) and received 5,398 packets (434 kB).
 
 ![Endpoints list highlighting 195.63.128.106](docs/endpoints.png)
 
-**The VirusTotal detection page.** Popular threat label `trojan.capdoor/zusy`, with vendor names that include AsyncRAT, CapDoor and Zusy (lookup on 2026-11-27).
+**VirusTotal, Behavior tab.** 41 of 60 vendors flag the file (last analysis 2026-11-17), with the behaviour tags and the six sandbox reports listed.
+
+![VirusTotal Behavior tab](docs/virustotal-behavior.png)
+
+**VirusTotal, Detection tab.** Popular threat label `trojan.capdoor/zusy`, with vendor names that include AsyncRAT, CapDoor and Zusy (lookup on 2026-11-27).
 
 ![VirusTotal Detection tab](docs/virustotal-detection.png)
 
