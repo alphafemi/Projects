@@ -5,9 +5,9 @@
 See [PURPOSE.md](PURPOSE.md) for why this project exists and what it shows.
 
 **Source:** Malware-Traffic-Analysis.net traffic analysis exercise, 2026-10-01
-**Analyst:** E
+**Analyst:** femi
 **Tools:** Wireshark (on Kali Linux in VirtualBox), VirusTotal (hash lookup only)
-**Status:** Final draft. Follow-up items are listed in section 10.
+
 
 ---
 
@@ -160,7 +160,7 @@ Capabilities suggested by sandbox tags but **not observed** in this capture: san
 
 ---
 
-## 10. Limitations and Follow-Up
+## 10. Limitations
 
 **Limitations**
 - This is one capture. It shows what this host sent and received, so "no lateral movement observed" means none was seen here, not that none occurred.
@@ -170,13 +170,7 @@ Capabilities suggested by sandbox tags but **not observed** in this capture: san
 - The sample was not executed or reverse engineered. Its behavior comes from the capture and from VirusTotal, whose results change over time (lookups dated 2026-11-27).
 - No endpoint logs were available, so what launched `curl` is unknown.
 
-**Follow-up**
-- [x] Hashes verified on 2026-11-30: capture SHA-256 (`sha256sum`, matches Wireshark), MD5 and SHA-1 of the extracted file (match VirusTotal).
-- [ ] Copy the imphash straight from VirusTotal's Details tab to be sure of every character.
-- [x] Evidence screenshots added to `docs/` (PrtSc screenshots)
-- [ ] Replace `docs/virustotal-detection.png` (a cropped phone photo) with a PrtSc screenshot of the Detection tab
-- [ ] Optional: open the CAPE Sandbox and Yomi Hunter reports for their MITRE ATT&CK lists and any network section.
-- [ ] If endpoint data is available: find the process that ran `curl` on 10.10.1.128 (for example Sysmon Event ID 1 with the parent process).
+
 
 ---
 
