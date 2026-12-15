@@ -1,4 +1,4 @@
-# Incident Report: Malware Download and C2 Activity (Natureforce)
+# Incident Report: 2026-10-01 - TRAFFIC ANALYSIS EXERCISE: NATUREFORCE
 
 > A Windows workstation downloaded a malicious executable with `curl` over port 9000, then opened a 37-minute, non-TLS session to a command-and-control server on port 443. This report walks through the Wireshark analysis of a Malware-Traffic-Analysis.net exercise, with a timeline, indicators of compromise and MITRE ATT&CK mapping. The sample was never executed.
 
