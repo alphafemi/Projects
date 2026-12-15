@@ -49,3 +49,4 @@ My Wazuh home lab shows I can build detections. This project shows the other hal
 ## Credits
 
 Exercise and capture: Malware-Traffic-Analysis.net. Tools: Wireshark and VirusTotal.
+(https://malware-traffic-analysis.net/2026/10/01/index.html)
