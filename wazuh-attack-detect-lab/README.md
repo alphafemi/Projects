@@ -171,15 +171,11 @@ curl.exe -I https://example.com
 
 ![Test 5 evidence](screenshots/test5-sysmon-network.png)
 
-## Limitations and lessons learned
+## Limitations 
 
 - **No Windows detection for the Nmap scan.** Windows Firewall logging was enabled (`pfirewall.log`) and the log was added to the agent as a `<localfile>`. The scan produced no `DROP TCP` entries, only unrelated UDP multicast noise (SSDP) from another device on the network. Without TCP drops in the log, there was nothing for a rule to match. A rule matching any `DROP` line would have caused false positives from that SSDP traffic, so I matched `DROP TCP` only.
 - **PowerShell and curl connections were not alerted.** Sysmon logged them locally, but they did not appear in Wazuh. The cause was not established. Next steps: check for a `<query>` filter on the agent's Sysmon `localfile` block, and review the Sysmon config's `NetworkConnect` rules.
-- **Misplaced `<localfile>` block stopped the agent.** The agent failed with error 1230 (invalid element) because a `<localfile>` had been placed inside `<client>`. It must sit directly under `<ossec_config>`. `xmllint --noout ossec.conf` finds this quickly.
-- **A typo in `local_rules.xml` took the manager down.** A missing `>` on a rule tag made `wazuh-analysisd` fail on startup. Run `sudo /var/ossec/bin/wazuh-analysisd -t` before every manager restart.
-- **Agent name case created a duplicate agent.** Re-enrolling as `win11-victimNET` after `win11-victimNet` created a second agent ID. Wazuh treats names as case-sensitive.
-- **Kali needs `-Pn` against Windows.** Windows blocks ping by default, so Nmap can decide the host is down and skip the scan.
-- **VM clock drift.** The VMs and the Wazuh server had different time settings, so timestamps differ across screenshots. Check `date` on every VM and the timezone before capturing evidence.
+
 
 
 ## Tools
